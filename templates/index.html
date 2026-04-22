@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberShield — Intrusion Detection</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #0F172A;
+    color: #E2E8F0;
+    min-height: 100vh;
+  }
+
+  /* ── NAV ────────────────────────────────────────── */
+  nav {
+    background: #1E293B;
+    border-bottom: 1px solid #334155;
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    height: 60px;
+    gap: 1rem;
+  }
+  .nav-logo { font-size: 1.3rem; font-weight: 700; color: #4F46E5; }
+  .nav-logo span { color: #A5B4FC; font-weight: 400; font-size: 0.9rem; margin-left: 0.5rem; }
+  .nav-badge {
+    margin-left: auto;
+    background: #4F46E5;
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  /* ── LAYOUT ─────────────────────────────────────── */
+  .container { max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+  .hero { margin-bottom: 2rem; }
+  .hero h1 { font-size: 1.8rem; font-weight: 700; color: #F1F5F9; }
+  .hero p  { color: #94A3B8; margin-top: 0.4rem; }
+
+  /* ── STAT CARDS ─────────────────────────────────── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .stat-card {
+    background: #1E293B;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 1.25rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px; height: 100%;
+    background: var(--accent, #4F46E5);
+  }
+  .stat-label { font-size: 0.78rem; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; }
+  .stat-value { font-size: 2rem; font-weight: 700; color: #F1F5F9; margin-top: 0.25rem; }
+  .stat-sub   { font-size: 0.8rem; color: #94A3B8; margin-top: 0.25rem; }
+
+  /* ── SECTION TITLE ───────────────────────────────── */
+  .section-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #CBD5E1;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  /* ── CHARTS ─────────────────────────────────────── */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 2rem;
+  }
+  .chart-card {
+    background: #1E293B;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 1.25rem;
+  }
+  .chart-card h3 { font-size: 0.9rem; color: #94A3B8; margin-bottom: 1rem; font-weight: 500; }
+  .chart-card img { width: 100%; border-radius: 8px; display: block; }
+
+  /* ── PREDICT FORM ────────────────────────────────── */
+  .predict-section {
+    background: #1E293B;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+  }
+  .form-group label {
+    display: block;
+    font-size: 0.78rem;
+    color: #64748B;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 0.4rem;
+  }
+  .form-group input {
+    width: 100%;
+    background: #0F172A;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 0.6rem 0.8rem;
+    color: #E2E8F0;
+    font-size: 0.9rem;
+    transition: border-color 0.2s;
+  }
+  .form-group input:focus {
+    outline: none;
+    border-color: #4F46E5;
+  }
+
+  .btn-row { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+  .btn {
+    padding: 0.65rem 1.5rem;
+    border-radius: 8px;
+    border: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .btn:hover { opacity: 0.88; transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn-primary { background: #4F46E5; color: white; }
+  .btn-outline  { background: transparent; color: #94A3B8; border: 1px solid #334155; }
+
+  /* ── RESULT BOX ──────────────────────────────────── */
+  #result-box {
+    display: none;
+    margin-top: 1.25rem;
+    background: #0F172A;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 1.25rem;
+    border-left: 4px solid var(--res-color, #4F46E5);
+  }
+  .result-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+  .result-icon { font-size: 1.8rem; }
+  .result-title { font-size: 1.1rem; font-weight: 700; color: #F1F5F9; }
+  .result-meta  { font-size: 0.82rem; color: #64748B; }
+  .result-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+  .result-item { background: #1E293B; border-radius: 8px; padding: 0.75rem; }
+  .result-item-label { font-size: 0.72rem; color: #64748B; text-transform: uppercase; }
+  .result-item-value { font-size: 1rem; font-weight: 600; color: #E2E8F0; margin-top: 0.2rem; }
+
+  /* ── PRESETS ─────────────────────────────────────── */
+  .presets { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+  .preset-btn {
+    padding: 0.35rem 0.85rem;
+    border-radius: 6px;
+    border: 1px solid #334155;
+    background: #0F172A;
+    color: #94A3B8;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .preset-btn:hover { border-color: #4F46E5; color: #A5B4FC; background: #1E293B; }
+
+  /* ── FOOTER ──────────────────────────────────────── */
+  footer {
+    text-align: center;
+    padding: 2rem;
+    color: #475569;
+    font-size: 0.8rem;
+    border-top: 1px solid #1E293B;
+    margin-top: 1rem;
+  }
+
+  .loading { opacity: 0.5; pointer-events: none; }
+
+  @media (max-width: 600px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .charts-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">🛡️ CyberShield <span>Intrusion Detection System</span></div>
+  <div class="nav-badge">Unsupervised ML</div>
+</nav>
+
+<div class="container">
+
+  <!-- Hero -->
+  <div class="hero">
+    <h1>Network Traffic Anomaly Detection</h1>
+    <p>K-Means clustering on {{ stats.total }} network sessions — identifies DDoS, Brute Force & Data Exfiltration</p>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card" style="--accent:#10B981">
+      <div class="stat-label">Total Sessions</div>
+      <div class="stat-value">{{ stats.total }}</div>
+      <div class="stat-sub">Analysed by model</div>
+    </div>
+    <div class="stat-card" style="--accent:#EF4444">
+      <div class="stat-label">Attacks Detected</div>
+      <div class="stat-value">{{ stats.attacks }}</div>
+      <div class="stat-sub">Attack rate: {{ stats.attack_rate }}%</div>
+    </div>
+    <div class="stat-card" style="--accent:#4F46E5">
+      <div class="stat-label">Normal Traffic</div>
+      <div class="stat-value">{{ stats.normal }}</div>
+      <div class="stat-sub">Benign sessions</div>
+    </div>
+    <div class="stat-card" style="--accent:#F59E0B">
+      <div class="stat-label">Clusters Found</div>
+      <div class="stat-value">4</div>
+      <div class="stat-sub">Silhouette: 0.688</div>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <div class="section-title">📊 Model Visualisations</div>
+  <div class="charts-grid">
+    <div class="chart-card">
+      <h3>Cluster Distribution (PCA 2D)</h3>
+      <img src="/static/cluster_plot.png" alt="Clusters">
+    </div>
+    <div class="chart-card">
+      <h3>Elbow & Silhouette — Optimal K</h3>
+      <img src="/static/elbow_silhouette.png" alt="Elbow">
+    </div>
+    <div class="chart-card" style="grid-column: 1 / -1">
+      <h3>Feature Comparison per Cluster</h3>
+      <img src="/static/feature_chart.png" alt="Features">
+    </div>
+  </div>
+
+  <!-- Predict -->
+  <div class="predict-section">
+    <div class="section-title" style="margin-bottom:0.5rem">🔍 Live Threat Classifier</div>
+    <p style="color:#64748B; font-size:0.85rem; margin-bottom:1rem">
+      Enter network session values and the model will classify the threat type in real time.
+    </p>
+
+    <!-- Quick presets -->
+    <div class="section-title" style="font-size:0.8rem; color:#64748B">Quick Presets:</div>
+    <div class="presets">
+      <button class="preset-btn" onclick="loadPreset('normal')">✅ Normal Traffic</button>
+      <button class="preset-btn" onclick="loadPreset('ddos')">💥 DDoS Attack</button>
+      <button class="preset-btn" onclick="loadPreset('brute')">🔓 Brute Force</button>
+      <button class="preset-btn" onclick="loadPreset('exfil')">📤 Data Exfiltration</button>
+    </div>
+
+    <form id="predict-form">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Duration (sec)</label>
+          <input type="number" step="0.01" name="duration" value="2.0">
+        </div>
+        <div class="form-group">
+          <label>Src Bytes</label>
+          <input type="number" name="src_bytes" value="5000">
+        </div>
+        <div class="form-group">
+          <label>Dst Bytes</label>
+          <input type="number" name="dst_bytes" value="4500">
+        </div>
+        <div class="form-group">
+          <label>Num Connections</label>
+          <input type="number" name="num_connections" value="8">
+        </div>
+        <div class="form-group">
+          <label>Failed Logins</label>
+          <input type="number" name="failed_logins" value="0">
+        </div>
+        <div class="form-group">
+          <label>File Operations</label>
+          <input type="number" name="num_file_ops" value="2">
+        </div>
+        <div class="form-group">
+          <label>Service Port</label>
+          <input type="number" name="service_port" value="80">
+        </div>
+        <div class="form-group">
+          <label>Packet Rate</label>
+          <input type="number" name="packet_rate" value="50">
+        </div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" onclick="runPredict()">Analyse Traffic</button>
+        <button type="button" class="btn btn-outline" onclick="resetForm()">Reset</button>
+      </div>
+    </form>
+
+    <div id="result-box">
+      <div class="result-header">
+        <div class="result-icon" id="res-icon"></div>
+        <div>
+          <div class="result-title" id="res-title"></div>
+          <div class="result-meta" id="res-meta"></div>
+        </div>
+      </div>
+      <div class="result-grid">
+        <div class="result-item">
+          <div class="result-item-label">Cluster</div>
+          <div class="result-item-value" id="res-cluster"></div>
+        </div>
+        <div class="result-item">
+          <div class="result-item-label">Risk Level</div>
+          <div class="result-item-value" id="res-risk"></div>
+        </div>
+        <div class="result-item">
+          <div class="result-item-label">Anomaly Score</div>
+          <div class="result-item-value" id="res-score"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  CyberShield — Cybersecurity Intrusion Detection &nbsp;|&nbsp;
+  Unsupervised Learning Project &nbsp;|&nbsp; K-Means Clustering &nbsp;|&nbsp;
+  Silhouette Score: 0.688
+</footer>
+
+<script>
+const PRESETS = {
+  normal: { duration:2.0, src_bytes:5000, dst_bytes:4500, num_connections:8,  failed_logins:0,  num_file_ops:2,  service_port:80,  packet_rate:50  },
+  ddos:   { duration:0.2, src_bytes:200,  dst_bytes:100,  num_connections:500, failed_logins:1,  num_file_ops:0,  service_port:80,  packet_rate:950 },
+  brute:  { duration:5.0, src_bytes:800,  dst_bytes:300,  num_connections:120, failed_logins:30, num_file_ops:1,  service_port:22,  packet_rate:120 },
+  exfil:  { duration:30,  src_bytes:500,  dst_bytes:85000, num_connections:2,  failed_logins:0,  num_file_ops:60, service_port:443, packet_rate:200 },
+};
+
+function loadPreset(key) {
+  const p = PRESETS[key];
+  const form = document.getElementById('predict-form');
+  Object.keys(p).forEach(k => { form.querySelector(`[name="${k}"]`).value = p[k]; });
+}
+
+function getFormData() {
+  const form = document.getElementById('predict-form');
+  const data = {};
+  form.querySelectorAll('input').forEach(inp => { data[inp.name] = parseFloat(inp.value) || 0; });
+  return data;
+}
+
+async function runPredict() {
+  const btn = document.querySelector('.btn-primary');
+  btn.textContent = 'Analysing...';
+  btn.classList.add('loading');
+
+  try {
+    const res = await fetch('/predict', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(getFormData())
+    });
+    const data = await res.json();
+
+    if (data.status === 'error') throw new Error(data.message);
+
+    const box = document.getElementById('result-box');
+    box.style.setProperty('--res-color', data.color);
+    box.style.display = 'block';
+
+    document.getElementById('res-icon').textContent   = data.icon;
+    document.getElementById('res-title').textContent  = 'Detected: ' + data.threat_type.replace('_', ' ').toUpperCase();
+    document.getElementById('res-meta').textContent   = 'Classified by K-Means cluster model';
+    document.getElementById('res-cluster').textContent = 'Cluster ' + data.cluster;
+    document.getElementById('res-risk').textContent    = data.risk_level;
+    document.getElementById('res-risk').style.color    = data.color;
+    document.getElementById('res-score').textContent   = data.anomaly_score;
+
+  } catch (e) {
+    alert('Error: ' + e.message);
+  } finally {
+    btn.textContent = 'Analyse Traffic';
+    btn.classList.remove('loading');
+  }
+}
+
+function resetForm() {
+  loadPreset('normal');
+  document.getElementById('result-box').style.display = 'none';
+}
+</script>
+</body>
+</html>
